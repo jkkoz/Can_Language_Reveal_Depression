@@ -12,6 +12,7 @@ df_test = pd.read_csv("feature_test.csv")
 features = ['n_1st_verb','n_sing','n_past','n_words', 'n_cond','n_1st_pronoun',
             'rate_verb','rate_pron','rate_sing','rate_past','rate_cond', 
             'emoji', 'sentiment', 'absolutist',
+            'text' # comment out if not considering
             ]
 
 df_train = df_train[features + ['label']]
@@ -30,15 +31,16 @@ feature_metadata = feature_metadata.add_special_types({
     'sentiment':  ['category'],   
     'emoji':      ['category'],  
     'absolutist': ['category'], 
+    'text':       ['text'], # comment out if not considering
 })
 
-predictor = TabularPredictor(label='label', eval_metric='f1').fit(train_data=train_data, tuning_data=val_data, 
+predictor = TabularPredictor(label='label', eval_metric='f1').fit(train_data=train_data, tuning_data=val_data, feature_metadata=feature_metadata
                                                                   use_bag_holdout=True, presets='good')
 # alternatively change eval_metric='accuracy' and presets='medium'
 
 y_pred = predictor.predict(test_data.drop(columns=['label'], axis=1))
 print(y_pred.head())
 print(predictor.evaluate(test_data))
-print(predictor.leaderboard(test_data)) # get leaderboard
+print(predictor.leaderboard(test_data,extra_info=True, extra_metrics=['precision', 'recall' ,'f1','roc_auc', 'accuracy'])[['model', 'score_test', 'score_val', 'eval_metric','num_features', 'precision', 'recall' ,'f1','roc_auc', 'accuracy']])  # get leaderboard
 print(predictor.feature_importance(data=test_data)) # get feature importance
 
